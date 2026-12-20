@@ -1,0 +1,204 @@
+#include <stdio.h> //Виконав Яценко Степан.Варіант 23
+#include <stdlib.h>
+#include <math.h>
+
+double left_rect(double a, double b, unsigned int n);
+double right_rect(double a, double b, unsigned int n);
+double trapez(double a, double b, unsigned int n);
+double simps(double a, double b, unsigned int n);
+double func(double x);
+
+int main()
+{
+    double a, b, eps, I1, I2;
+    unsigned int n, n_start, var;
+
+    while(1)
+    {
+        do
+        {
+            printf("\nEnter left boundary a = ");
+            scanf("%lf", &a);
+            printf("Enter right boundary b = ");
+            scanf("%lf", &b);
+            if(a >= b)
+            {
+                printf("Error: a must be less than b!\n");
+            }
+        } while(a >= b);
+
+        /* введення кількості проміжків */
+        do
+        {
+            printf("Enter intervals N (N>0): ");
+            scanf("%u", &n);
+        } while(n == 0);
+
+        /* введення похибки з перевіркою діапазону */
+        do
+        {
+            printf("Enter measurement error eps (0.00001 <= eps <= 0.001): ");
+            scanf("%lf", &eps);
+            if(eps < 0.00001 || eps > 0.001)
+            {
+                printf("Error: eps is out of range!\n");
+            }
+        } while(eps < 0.00001 || eps > 0.001);
+
+        do
+        {
+            printf("\nChoose method:\n");
+            printf("1. Left rectangles\n");
+            printf("2. Right rectangles\n");
+            printf("3. Trapezoid\n");
+            printf("4. Parabola (Simpson)\n");
+            printf("-> ");
+            scanf("%u", &var);
+            if(var < 1 || var > 4)
+            {
+                printf("Wrong choice!\n");
+            }
+        } while(var < 1 || var > 4);
+
+        system("cls");
+        n_start = n;
+
+        switch(var)
+        {
+        case 1:
+            I1 = left_rect(a, b, n);
+            printf("\n*Left Rectangles*\n");
+            printf("a=%.2lf b=%.2lf\n", a, b);
+            printf("For N=%u Integral=%.8lf\n", n_start, I1);
+            do
+            {
+                I1 = left_rect(a, b, n);
+                n = n + 2;
+                I2 = left_rect(a, b, n);
+            } while(fabs(I1 - I2) > eps);
+            printf("Result for eps=%.6lf:\n", eps);
+            printf("I1 (N=%u) and I2 (N+2=%u), Delta=%.8lf\n", n - 2, n, fabs(I1 - I2));
+            printf("Integral=%.8lf  N=%u\n", I2, n);
+            break;
+
+        case 2:
+            I1 = right_rect(a, b, n);
+            printf("\n*Right Rectangles*\n");
+            printf("a=%.2lf b=%.2lf\n", a, b);
+            printf("For N=%u Integral=%.8lf\n", n_start, I1);
+            do
+            {
+                I1 = right_rect(a, b, n);
+                n = n + 2;
+                I2 = right_rect(a, b, n);
+            } while(fabs(I1 - I2) > eps);
+            printf("Result for eps=%.6lf:\n", eps);
+            printf("I1 (N=%u) and I2 (N+2=%u), Delta=%.8lf\n", n - 2, n, fabs(I1 - I2));
+            printf("Integral=%.8lf  N=%u\n", I2, n);
+            break;
+
+        case 3:
+            I1 = trapez(a, b, n);
+            printf("\n*Trapezoid*\n");
+            printf("a=%.2lf b=%.2lf\n", a, b);
+            printf("For N=%u Integral=%.8lf\n", n_start, I1);
+            do
+            {
+                I1 = trapez(a, b, n);
+                n = n + 2;
+                I2 = trapez(a, b, n);
+            } while(fabs(I1 - I2) > eps);
+            printf("Result for eps=%.6lf:\n", eps);
+            printf("I1 (N=%u) and I2 (N+2=%u), Delta=%.8lf\n", n - 2, n, fabs(I1 - I2));
+            printf("Integral=%.8lf  N=%u\n", I2, n);
+            break;
+
+        case 4:
+            if(n % 2 != 0)
+            {
+                n = n + 1;
+                printf("Simpson method needs even N, N changed to %u\n", n);
+            }
+            n_start = n;
+            I1 = simps(a, b, n);
+            printf("\n*Simpson (Parabola)*\n");
+            printf("a=%.2lf b=%.2lf\n", a, b);
+            printf("For N=%u Integral=%.8lf\n", n_start, I1);
+            do
+            {
+                I1 = simps(a, b, n);
+                n = n + 2;
+                I2 = simps(a, b, n);
+            } while(fabs(I1 - I2) > eps);
+            printf("Result for eps=%.6lf:\n", eps);
+            printf("I1 (N=%u) and I2 (N+2=%u), Delta=%.8lf\n", n - 2, n, fabs(I1 - I2));
+            printf("Integral=%.8lf  N=%u\n", I2, n);
+            break;
+        }
+    }
+
+    return 0;
+}
+
+double left_rect(double a, double b, unsigned int n)
+{
+    unsigned int i;
+    double sum, h;
+    sum = 0;
+    h = (b - a) / n;
+    for(i = 0; i < n; i++)
+    {
+        sum = sum + func(a + i * h);
+    }
+    return sum * h;
+}
+
+double right_rect(double a, double b, unsigned int n)
+{
+    unsigned int i;
+    double sum, h;
+    sum = 0;
+    h = (b - a) / n;
+    for(i = 1; i <= n; i++)
+    {
+        sum = sum + func(a + i * h);
+    }
+    return sum * h;
+}
+
+double trapez(double a, double b, unsigned int n)
+{
+    unsigned int i;
+    double sum, h;
+    h = (b - a) / n;
+    sum = (func(a) + func(b)) / 2;
+    for(i = 1; i < n; i++)
+    {
+        sum = sum + func(a + i * h);
+    }
+    return sum * h;
+}
+
+double simps(double a, double b, unsigned int n)
+{
+    unsigned int i;
+    double s1, s2, res, h;
+    h = (b - a) / n;
+    s1 = 0;
+    s2 = 0;
+    for(i = 1; i < n; i = i + 2)
+    {
+        s1 = s1 + func(a + i * h);
+    }
+    for(i = 2; i < n; i = i + 2)
+    {
+        s2 = s2 + func(a + i * h);
+    }
+    res = func(a) + func(b) + 4 * s1 + 2 * s2;
+    return res * (h / 3);
+}
+
+double func(double x)
+{
+    return 1.0 / sqrt(x + 1.0);
+}
